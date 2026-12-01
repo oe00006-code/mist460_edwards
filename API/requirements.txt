@@ -1,0 +1,5 @@
+gunicorn
+fastapi
+uvicorn-worker
+python-dotenv
+pymssql

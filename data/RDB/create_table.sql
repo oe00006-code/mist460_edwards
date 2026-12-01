@@ -22,7 +22,7 @@ drop table if exists Room;
 go
 drop table if exists AppUser;
 go
--- Room table
+
 create table Room (
     RoomID int identity(1,1) primary key,
     RoomNumber varchar(10) not null,
