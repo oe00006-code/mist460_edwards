@@ -1,66 +1,53 @@
--- Sample data for Study Room Booking database
-use [mist460-rdb-edwards];
+insert into Room (RoomNumber, Floor, Seats, Whiteboard) values
+('REH 4213', 4, 4, 1),
+('REH 4225', 4, 6, 0),
+('REH 5213', 5, 4, 1),
+('REH 5225', 5, 6, 0),
+('REH 2004', 2, 15, 0),
+('REH 2008', 2, 15, 1),
+('REH 2407', 2, 5, 0),
+('REH 2408', 2, 5, 0);
+
+
 go
 
--- AppUser (5 rows)
-insert into AppUser (Email, Password) values
-('mrm00045@mix.wvu.edu', 'Passw0rd!1'),
-('ac00012@mix.wvu.edu', 'Passw0rd!2'),
-('lb00098@mix.wvu.edu', 'Passw0rd!3'),
-('sturner@mail.wvu.edu', 'Passw0rd!4'),
-('nreed@mail.wvu.edu', 'Passw0rd!5');
+
+insert into SensorNode (SensorName, SensorMacAddress, Microcontroller, MicrocontrollerMacAddress, RoomID) values
+('LD2410C', 'A6:73:A2:79:F3:79', 'ESP32-S3-WROOM-1', '58:E6:C5:69:93:30', 1),
+('LD2410C', '7E:A0:33:3D:02:6F', 'ESP32-S3-WROOM-1', '58:E6:C5:73:31:74', 2),
+('LD2410C', '8F:7F:24:22:5D:0D', 'ESP32-S3-WROOM-1', '58:E6:C5:72:19:14', 3),
+('LD2410C', '05:E5:D9:83:2F:88', 'ESP32-S3-WROOM-1', '14:C1:9F:D8:15:AC', 4),
+('LD2410C', '45:A0:18:16:E2:C4', 'ESP32-S3-WROOM-1', '58:E6:C5:68:7E:48', 5),
+('LD2410C', '9B:80:01:28:EA:36', 'ESP32-S3-WROOM-1', '14:C1:9F:DB:8E:04', 6),
+('LD2410C', 'F0:A1:EE:A7:E3:BE', 'ESP32-S3-WROOM-1', '14:C1:9F:DB:8B:B8', 7),
+('LD2410C', '56:84:96:B3:19:40', 'ESP32-S3-WROOM-1', '58:E6:C5:6E:74:1C', 8);
+
+
+
+/*
+insert into SensorNode (SensorName, SensorMacAddress, Microcontroller, MicrocontrollerMacAddress, RoomID) values
+('LD2410C', '05:E5:D9:83:2F:88', 'ESP32-S3-WROOM-1', '14:C1:9F:D8:15:AC', 4); //for 5, 6, 7, 8 from students
+*/
+
 go
 
--- Room (5 rows)
-insert into Room (RoomNumber, Floor, Seats, Whiteboard, CurrentStatus) values
-('101', 1, 4, 1, 'Available'),
-('102', 1, 6, 0, 'Available'),
-('201', 2, 8, 1, 'In use'),
-('202', 2, 4, 0, 'Available'),
-('301', 3, 10, 1, 'Available');
+
+insert into AppUser (FirstName, LastName, AppUserEmail, AppUserPassword, AppUserRole) values
+('Alice', 'Smith', 'alice.smith@school.edu', 'hashed_password_1', 'Admin'),
+('Bob', 'Johnson', 'bob.johnson@school.edu', 'hashed_password_2', 'User'),
+('Charlie', 'Brown', 'charlie.brown@school.edu', 'hashed_password_3', 'User'),
+('David', 'Williams', 'david.williams@school.edu', 'hashed_password_4', 'User');
+
+
 go
 
--- Reservation (10 rows)
-insert into Reservation (AppUserID, ReservationDateTime, CheckInDateTime, CheckOutDateTime, TotalTime, ReservationStatus) values
-(1, '2026-09-10 10:00', '2026-09-10 10:02', '2026-09-10 10:58', 56, 'Completed'),
-(2, '2026-09-10 13:00', null, null, null, 'Confirmed'),
-(3, '2026-09-11 09:00', '2026-09-11 09:00', '2026-09-11 09:59', 59, 'Completed'),
-(4, '2026-09-11 15:00', null, null, null, 'Cancelled'),
-(5, '2026-09-12 11:00', null, null, null, 'Confirmed'),
-(1, '2026-09-12 14:00', null, null, null, 'Cancelled'),
-(2, '2026-09-13 08:00', '2026-09-13 08:03', '2026-09-13 09:00', 57, 'Completed'),
-(3, '2026-09-13 16:00', null, null, null, 'Confirmed'),
-(4, '2026-09-14 10:00', null, null, null, 'Confirmed'),
-(5, '2026-09-14 12:00', null, null, null, 'Confirmed');
+-- select * from AppUser;
+
+-- 15-minute time slots (8 AM - 8 PM) for every room, Dec 2 - 20, 2026.
+-- Run on a fresh database only: dates that already have slots fail with a
+-- UQ_RoomAvailability_Slot duplicate error. For more days, pick dates after the last ones created.
+execute procCreateRoomAvailabilityBetweenDates '2026-12-02', '2026-12-20';
+
 go
 
--- RoomAvailability (25 rows -- 5 slots per room)
-insert into RoomAvailability (RoomID, ReservationID, AvailableDate, AvailableStartTime, AvailableEndTime, AvailabilityStatus) values
-(1, 1, '2026-09-10', '10:00', '11:00', 'Booked'),
-(1, null, '2026-09-10', '11:00', '12:00', 'Available'),
-(1, 6, '2026-09-12', '14:00', '15:00', 'Booked'),
-(1, null, '2026-09-13', '09:00', '10:00', 'Available'),
-(1, null, '2026-09-14', '13:00', '14:00', 'Available'),
-(2, 2, '2026-09-10', '13:00', '14:00', 'Booked'),
-(2, 7, '2026-09-13', '08:00', '09:00', 'Booked'),
-(2, null, '2026-09-10', '14:00', '15:00', 'Available'),
-(2, null, '2026-09-11', '10:00', '11:00', 'Available'),
-(2, null, '2026-09-14', '15:00', '16:00', 'Available'),
-(3, 3, '2026-09-11', '09:00', '10:00', 'Booked'),
-(3, 8, '2026-09-13', '16:00', '17:00', 'Booked'),
-(3, null, '2026-09-11', '10:00', '11:00', 'Available'),
-(3, null, '2026-09-12', '09:00', '10:00', 'Available'),
-(3, null, '2026-09-13', '11:00', '12:00', 'Available'),
-(4, 4, '2026-09-11', '15:00', '16:00', 'Booked'),
-(4, 9, '2026-09-14', '10:00', '11:00', 'Booked'),
-(4, null, '2026-09-10', '09:00', '10:00', 'Available'),
-(4, null, '2026-09-12', '13:00', '14:00', 'Available'),
-(4, null, '2026-09-13', '14:00', '15:00', 'Available'),
-(5, 5, '2026-09-12', '11:00', '12:00', 'Booked'),
-(5, 10, '2026-09-14', '12:00', '13:00', 'Booked'),
-(5, null, '2026-09-10', '08:00', '09:00', 'Available'),
-(5, null, '2026-09-11', '16:00', '17:00', 'Available'),
-(5, null, '2026-09-13', '10:00', '11:00', 'Available');
-go
-
-Select * from AppUser;
+-- select AvailableDate, count(*) as Slots from RoomAvailability group by AvailableDate order by AvailableDate;
