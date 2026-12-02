@@ -19,6 +19,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Build the React UI into API/static so FastAPI serves it at the same URL as the APIs
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: UI/package-lock.json
+
+      - name: Build UI
+        working-directory: UI
+        run: |
+          npm ci
+          npm run build
+
       - name: Set up Python version
         uses: actions/setup-python@v5
         with:

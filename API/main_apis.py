@@ -1,4 +1,6 @@
+import os
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 from create_room_availability_between_dates import create_room_availability_between_dates
 from record_event import record_event
 from get_occupancy_status_for_all_rooms import get_occupancy_status_for_all_rooms
@@ -92,3 +94,10 @@ def check_out_endpoint(reservation_id: int):
 @app.get("/get_usage_statistics/")
 def get_usage_statistics_endpoint(start_date: str | None = None, end_date: str | None = None):
     return get_usage_statistics(start_date, end_date)
+
+
+# Serve the React UI (built by `npm run build` in UI/ into API/static) at "/".
+# Mounted last so every API route above is matched first.
+STATIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
+if os.path.isdir(STATIC_DIR):
+    app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="ui")
