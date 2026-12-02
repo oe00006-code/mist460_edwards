@@ -5,6 +5,7 @@ from get_occupancy_status_for_all_rooms import get_occupancy_status_for_all_room
 from check_room_availability import check_room_availability
 from start_reservation import start_reservation
 from hold_slot import hold_slot
+from release_slot import release_slot
 from confirm_reservation import confirm_reservation
 from cancel_reservation import cancel_reservation
 from get_user_reservations import get_user_reservations
@@ -37,6 +38,10 @@ def start_reservation_endpoint(app_user_id: int):
 @app.post("/hold_slot/")
 def hold_slot_endpoint(reservation_id: int, room_availability_id: int):
     return hold_slot(reservation_id, room_availability_id)
+
+@app.post("/release_slot/")
+def release_slot_endpoint(reservation_id: int, room_availability_id: int):
+    return release_slot(reservation_id, room_availability_id)
 
 @app.post("/confirm_reservation/")
 def confirm_reservation_endpoint(reservation_id: int):

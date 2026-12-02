@@ -177,6 +177,7 @@ gunicorn main_apis:app -k uvicorn_worker.UvicornWorker -w 4 -b 0.0.0.0:8000
 | GET | `/check_room_availability/` | Find open slots |
 | POST | `/start_reservation/` | Start a new reservation for a user |
 | POST | `/hold_slot/` | Put a slot on hold for a reservation |
+| POST | `/release_slot/` | Remove one held slot from a reservation |
 | POST | `/confirm_reservation/` | Confirm held slots |
 | POST | `/cancel_reservation/` | Cancel a reservation and release its slots |
 | GET | `/get_user_reservations/` | List a user's reservations |
